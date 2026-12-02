@@ -26,6 +26,7 @@
 | `memory` | DB 없이 실행. 안내문은 메모리 저장소(켤 때마다 약 30초 임베딩), 자주 묻는 질문은 키워드 규칙으로 대신 |
 | `school` | 학교 PostgreSQL(10.70.41.50). 학교 네트워크에서만 |
 | `local` | 채팅도 로컬 Ollama(qwen2.5:3b). CPU에서 자유 질문 답변 20~40초 |
+| `claude` | 채팅을 Claude(claude-sonnet-4-6)로. Groq 무료 요금의 분당 토큰 제한 없이 연달아 질문 가능. 키는 `spring.ai.anthropic.api-key` |
 
 예) DB 없이 로컬 AI만으로: `--spring.profiles.active=memory,local`
 

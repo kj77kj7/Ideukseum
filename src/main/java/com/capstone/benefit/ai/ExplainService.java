@@ -6,8 +6,10 @@ import com.capstone.benefit.model.RecommendResponse;
 import com.capstone.benefit.model.UserProfile;
 import com.capstone.benefit.service.RecommendService;
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.prompt.ChatOptions;
 import org.springframework.ai.openai.OpenAiChatOptions;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 
@@ -23,6 +25,10 @@ public class ExplainService {
 
     @Autowired
     private RecommendService recommendService;
+
+    /** openai(Groq) · anthropic(Claude) · ollama */
+    @Value("${spring.ai.model.chat}")
+    private String chatProvider;
 
     public ExplainService(ChatClient.Builder chatClientBuilder) {
         this.chatClient = chatClientBuilder.build();
@@ -44,12 +50,17 @@ public class ExplainService {
                         """)
                 .user(facts(e, profile))
                 // 수업(2.0.1)은 빌더를 그대로 넘기지만 1.1.8은 build()한 옵션을 받는다
-                .options(OpenAiChatOptions.builder()
-                        .temperature(0.3)
-                        .maxCompletionTokens(1500)
-                        .build())
+                .options(options())
                 .stream()
                 .content();
+    }
+
+    /** Groq(gpt-oss)는 추론 토큰까지 포함하는 maxCompletionTokens, Claude · Ollama는 공통 maxTokens를 쓴다 */
+    private ChatOptions options() {
+        if ("openai".equals(chatProvider)) {
+            return OpenAiChatOptions.builder().temperature(0.3).maxCompletionTokens(1500).build();
+        }
+        return ChatOptions.builder().temperature(0.3).maxTokens(1500).build();
     }
 
     private Evaluation find(UserProfile profile, String productId, boolean inBundle) {

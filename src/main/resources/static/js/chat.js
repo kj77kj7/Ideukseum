@@ -401,7 +401,7 @@
             const s = await fetch('/api/ai/status').then(r => r.json());
             const rag = s.rag?.ready ? ` · 안내문 ${s.rag.documents}건` : '';
             badge.title = `채팅: ${s.provider} ${s.model}\n임베딩: Ollama ${s.embeddingModel} (${s.ollamaConnected ? '연결됨' : '미연결'})\n안내문 검색: ${s.rag?.message ?? '-'}`;
-            state.aiLabel = s.provider === 'Groq'
+            state.aiLabel = s.provider === 'Groq' || s.provider === 'Claude'
                 ? 'AI가 안내문을 찾아 답변을 만드는 중이에요'
                 : '로컬 AI가 답변을 만드는 중이에요 · CPU에서는 30초 이상 걸릴 수 있어요';
             if (s.connected && s.modelReady) {

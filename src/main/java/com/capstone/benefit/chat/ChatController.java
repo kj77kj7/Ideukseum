@@ -65,7 +65,6 @@ public class ChatController {
     private final BenefitTools benefitTools;
     private final String chatProvider;
     private final String groqModel;
-    private final String claudeModel;
     private final String ollamaUrl;
     private final String ollamaChatModel;
     private final String embeddingModel;
@@ -83,7 +82,6 @@ public class ChatController {
                           BenefitTools benefitTools,
                           @Value("${spring.ai.model.chat}") String chatProvider,
                           @Value("${spring.ai.openai.chat.options.model}") String groqModel,
-                          @Value("${spring.ai.anthropic.chat.options.model:}") String claudeModel,
                           @Value("${spring.ai.ollama.base-url}") String ollamaUrl,
                           @Value("${spring.ai.ollama.chat.options.model}") String ollamaChatModel,
                           @Value("${spring.ai.ollama.embedding.options.model}") String embeddingModel) {
@@ -100,7 +98,6 @@ public class ChatController {
         this.benefitTools = benefitTools;
         this.chatProvider = chatProvider;
         this.groqModel = groqModel;
-        this.claudeModel = claudeModel;
         this.ollamaUrl = ollamaUrl;
         this.ollamaChatModel = ollamaChatModel;
         this.embeddingModel = embeddingModel;
@@ -282,9 +279,8 @@ public class ChatController {
     public Map<String, Object> status() {
         Map<String, Object> body = new LinkedHashMap<>();
         boolean groq = "openai".equals(chatProvider);
-        boolean claude = "anthropic".equals(chatProvider);
-        body.put("provider", groq ? "Groq" : claude ? "Claude" : "Ollama");
-        body.put("model", groq ? groqModel : claude ? claudeModel : ollamaChatModel);
+        body.put("provider", groq ? "Groq" : "Ollama");
+        body.put("model", groq ? groqModel : ollamaChatModel);
 
         List<String> installed = List.of();
         boolean ollamaUp = false;
@@ -299,9 +295,9 @@ public class ChatController {
         body.put("ollamaConnected", ollamaUp);
         body.put("embeddingModel", embeddingModel);
         body.put("baseUrl", ollamaUrl);
-        // Groq · Claude는 키만 있으면 되므로 연결 확인 없이 준비된 것으로 본다
-        body.put("connected", groq || claude || ollamaUp);
-        body.put("modelReady", groq || claude || installed.stream().anyMatch(n -> n.startsWith(ollamaChatModel)));
+        // Groq는 키만 있으면 되므로 연결 확인 없이 준비된 것으로 본다
+        body.put("connected", groq || ollamaUp);
+        body.put("modelReady", groq || installed.stream().anyMatch(n -> n.startsWith(ollamaChatModel)));
 
         body.put("faq", faqProvider.getIfAvailable() != null ? "DB 의미 매칭" : "키워드 규칙 (DB 없음)");
         body.put("rag", Map.of("ready", ragService.isReady(), "documents", ragService.loadedChunks(), "message", ragService.statusMessage()));
@@ -314,15 +310,14 @@ public class ChatController {
             all.append(t.getMessage()).append(' ');
         }
         String msg = all.toString().toLowerCase();
-        String ai = "anthropic".equals(chatProvider) ? "Claude" : "Groq";
-        if (msg.contains("401") || msg.contains("invalid api key") || msg.contains("invalid x-api-key")) {
-            return ai + " API 키가 유효하지 않아요. application-secret.properties의 키를 확인해 주세요.";
+        if (msg.contains("401") || msg.contains("invalid api key")) {
+            return "Groq API 키가 유효하지 않아요. application-secret.properties의 키를 확인해 주세요.";
         }
         if (msg.contains("429") || msg.contains("rate limit")) {
-            return ai + " 사용량 한도에 걸렸어요. 잠시 후 다시 시도해 주세요.";
+            return "Groq 무료 사용량 한도에 걸렸어요. 잠시 후 다시 시도해 주세요.";
         }
         if (msg.contains("connection refused") || msg.contains("connect")) {
-            return "AI 서버에 연결할 수 없어요. 인터넷 연결(" + ai + ") 또는 Ollama 실행 여부를 확인해 주세요.";
+            return "AI 서버에 연결할 수 없어요. 인터넷 연결(Groq) 또는 Ollama 실행 여부를 확인해 주세요.";
         }
         return "답변을 만드는 중에 문제가 생겼어요. 잠시 후 다시 시도해 주세요.";
     }

@@ -53,7 +53,7 @@ public class BenefitTools {
         String conversationId = String.valueOf(toolContext.getContext().get(CONVERSATION_ID));
         RecommendResponse before = store.findResult(conversationId).orElse(null);
         if (before == null) {
-            return "아직 계산한 조건이 없어 가정 계산을 할 수 없습니다. 나이, 연소득, 고용형태, 월 저축여력, 목표 시점을 먼저 알려 달라고 안내하세요.";
+            return "아직 계산한 조건이 없어 가정 계산을 할 수 없습니다. 나이, 연소득, 고용형태, 월 저축여력을 먼저 알려 달라고 안내하세요. 모은 돈을 쓸 시점은 몰라도 됩니다.";
         }
         UserProfile p = before.profile();
         UserProfile changed = new UserProfile(

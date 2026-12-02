@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>이득셈 · AI 혜택 상담</title>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+    <link rel="stylesheet" href="/css/app.css">
+    <link rel="stylesheet" href="/css/chat.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%233056D3'/><text x='16' y='22' font-size='16' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='700'>₩</text></svg>">
+</head>
+<body class="chat-page">
+
+<header class="nav">
+    <div class="container container--wide nav__inner">
+        <a class="brand" href="/">
+            <span class="brand__mark">₩</span>
+            <span class="brand__name">이득셈</span>
+        </a>
+        <nav class="nav__links">
+            <a href="/" aria-current="page">AI 상담</a>
+            <a href="/calculator.html">빠른 계산기</a>
+        </nav>
+        <div class="nav__right">
+            <div class="ai-status" id="aiStatus" title="로컬 AI 연결 상태">
+                <span class="ai-status__dot"></span>
+                <span id="aiStatusText">로컬 AI 확인 중</span>
+            </div>
+            <button class="btn-ghost" id="newChatBtn" type="button">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                <span>새 상담</span>
+            </button>
+            <button class="btn-ghost panel-toggle" id="panelToggle" type="button" aria-controls="resultPanel" aria-expanded="false">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg>
+                <span>결과</span><i class="dot-badge" id="panelBadge" hidden></i>
+            </button>
+        </div>
+    </div>
+</header>
+
+<div class="chat-layout">
+    <!-- 대화 -->
+    <section class="chat" aria-label="상담 대화">
+        <div class="chat__scroll" id="chatScroll">
+            <div class="chat__inner" id="messages">
+                <div class="welcome" id="welcome">
+                    <div class="bot-avatar bot-avatar--lg">₩</div>
+                    <h1>안녕하세요, 이득셈이에요</h1>
+                    <p class="muted">
+                        상황을 편하게 말해 주시면 받을 수 있는 지원제도와 정책금융상품을 찾아
+                        <b>공식 안내 기준 정부 지원금</b>을 계산해 드려요.
+                        나이 · 연소득 · 고용형태 · 월 저축여력 · 목표 시점만 알면 돼요.
+                    </p>
+
+                    <div class="setup card" id="setupCard" hidden></div>
+
+                    <div class="starters" id="starters">
+                        <button class="starter" type="button" data-prompt="27살 정규직이고 연봉은 2,800만원이에요. 한 달에 50만원 정도 저축할 수 있고 3년 뒤에 쓸 돈이에요.">
+                            <span class="starter__icon">💼</span>
+                            <span><b>사회초년생</b><small>27세 · 연봉 2,800 · 월 50만원 · 3년 뒤</small></span>
+                        </button>
+                        <button class="starter" type="button" data-prompt="24살 구직 중이라 소득은 없어요. 월 10만원 정도는 모을 수 있고 1년 안에 쓸 것 같아요. 받을 수 있는 지원금 있을까요?">
+                            <span class="starter__icon">🔎</span>
+                            <span><b>구직 중인 청년</b><small>24세 · 소득 없음 · 월 10만원 · 1년</small></span>
+                        </button>
+                        <button class="starter" type="button" data-prompt="예전 청년도약계좌는 정부기여금을 얼마나 줬어요?">
+                            <span class="starter__icon">⚖️</span>
+                            <span><b>변경 전 제도</b><small>청년도약계좌는 어땠나요?</small></span>
+                        </button>
+                        <button class="starter" type="button" data-prompt="어떤 제도들을 비교해 주나요?">
+                            <span class="starter__icon">📋</span>
+                            <span><b>비교 대상 보기</b><small>어떤 제도를 다루나요?</small></span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="composer-wrap">
+            <form class="composer" id="composer">
+                <button class="composer__tool" type="button" id="formCardBtn" title="조건 카드로 입력" aria-label="조건 카드로 입력">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9h10M7 13h6"/></svg>
+                </button>
+                <textarea id="input" rows="1" maxlength="2000" placeholder="예) 29살 계약직, 연봉 3,200이고 월 70만원 저축 가능해요"></textarea>
+                <button class="composer__send" type="submit" id="sendBtn" aria-label="보내기" disabled>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+                </button>
+            </form>
+            <p class="composer__foot">AI 답변은 틀릴 수 있어요. 금액은 AI가 아니라 계산 엔진이 산출해요. 제도 기준과 금액은 공공 API 공식 안내 기준이에요.</p>
+        </div>
+    </section>
+
+    <!-- 결과 패널 -->
+    <aside class="panel" id="resultPanel" aria-label="분석 결과">
+        <div class="panel__head">
+            <div>
+                <h2>분석 결과</h2>
+                <p class="muted small" id="panelMeta">대화에서 조건이 모이면 계산해요</p>
+            </div>
+            <button class="drawer__close panel__close" id="panelClose" type="button" aria-label="닫기">✕</button>
+        </div>
+        <div class="panel__body" id="panelBody">
+            <div class="panel-empty">
+                <div class="panel-empty__art" aria-hidden="true">
+                    <span></span><span></span><span></span>
+                </div>
+                <b>아직 계산 결과가 없어요</b>
+                <p class="muted small">왼쪽에서 상황을 알려 주시면 추천 조합과 제도별 비교표가 여기에 나타나요.</p>
+                <ol class="panel-empty__steps">
+                    <li class="is-pending" data-key="age">나이</li>
+                    <li class="is-pending" data-key="income">연소득</li>
+                    <li class="is-pending" data-key="job">고용형태</li>
+                    <li class="is-pending" data-key="saving">월 저축여력</li>
+                    <li class="is-pending" data-key="goal">목표 시점</li>
+                </ol>
+            </div>
+        </div>
+    </aside>
+</div>
+
+<!-- 상세 패널 -->
+<div class="drawer" id="drawer" aria-hidden="true">
+    <div class="drawer__backdrop" data-close></div>
+    <aside class="drawer__panel" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+        <button class="drawer__close" data-close aria-label="닫기">✕</button>
+        <div id="drawerBody"></div>
+    </aside>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<template id="formCardTpl">
+    <div class="msg msg--bot">
+        <div class="bot-avatar">₩</div>
+        <form class="form-card card">
+            <b>조건을 한 번에 입력하기</b>
+            <div class="form-card__grid">
+                <label>나이<span><input name="age" type="number" min="15" max="70" value="27" required>세</span></label>
+                <label>연소득<span><input name="income" type="number" min="0" max="20000" step="100" value="2800" required>만원</span></label>
+                <label>고용형태
+                    <select name="job">
+                        <option>정규직</option><option>계약직</option><option>프리랜서</option><option>구직자</option><option>학생</option>
+                    </select>
+                </label>
+                <label>월 저축여력<span><input name="saving" type="number" min="0" max="1000" step="5" value="50" required>만원</span></label>
+                <label class="span-2">목표 시점
+                    <select name="goal">
+                        <option value="12">1년 후</option><option value="24">2년 후</option><option value="36" selected>3년 후</option>
+                        <option value="60">5년 후</option><option value="120">정해지지 않음</option>
+                    </select>
+                </label>
+            </div>
+            <button class="btn btn--primary btn--sm" type="submit">이 조건으로 물어보기</button>
+        </form>
+    </div>
+</template>
+
+<script src="/js/ui.js"></script>
+<script src="/js/chat.js"></script>
+</body>
+</html>

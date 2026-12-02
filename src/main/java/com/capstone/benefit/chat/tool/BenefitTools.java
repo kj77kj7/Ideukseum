@@ -44,10 +44,12 @@ public class BenefitTools {
             바꿀 값만 넣고 나머지는 비워 둡니다. 실제 저장된 조건은 바뀌지 않습니다.""")
     public String simulateBenefit(
             @ToolParam(description = "나이(세)", required = false) Integer age,
-            @ToolParam(description = "연소득(만원)", required = false) Integer annualIncome,
+            @ToolParam(description = "바꾼 뒤의 연소득(만원). '500만원 더 오르면'처럼 차이로 말하면 현재 연소득에 더하거나 뺀 값을 넣는다",
+                    required = false) Integer annualIncome,
             @ToolParam(description = "고용형태: REGULAR(정규직) CONTRACT(계약직) FREELANCE(프리랜서) JOB_SEEKER(구직자) STUDENT(학생)",
                     required = false) EmploymentType employmentType,
-            @ToolParam(description = "월 저축여력(만원)", required = false) Integer monthlySaving,
+            @ToolParam(description = "바꾼 뒤의 월 저축여력(만원). '10만원 더 넣으면'처럼 차이로 말하면 현재 값에 더하거나 뺀 값을 넣는다",
+                    required = false) Integer monthlySaving,
             @ToolParam(description = "목표 시점(개월)", required = false) Integer goalMonths,
             ToolContext toolContext) {
         String conversationId = String.valueOf(toolContext.getContext().get(CONVERSATION_ID));
